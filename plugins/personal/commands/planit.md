@@ -44,6 +44,7 @@ Read whichever exists (both, if both exist) fully. Evaluate whether the two toge
 - Acceptance criteria or observable outcomes
 - Key technical decisions and constraints
 - Any known unknowns explicitly called out as out of scope or deferred
+- How each acceptance criterion is verified. A check that waits (on a schedule, a soak, a next-day or next-week run) or carries state through a long process (counts held in memory, a watcher that must stay up) must name the direct alternative it was weighed against: a manual trigger run now, or a query or command that tests the underlying property (e.g. "no duplicate rows" instead of "row count moved under 1%"). If waiting is genuinely required, the spec says why.
 
 **If sufficient:** Clear the `planit` label (see Step 5). Tell the user it looks implementation-ready — name which source(s) covered it (per-ticket file, project-wide spec, or both) and give a one-paragraph summary. Tell the user to clear context and run `/implementit {TICKET_ID}` when ready. Stop here — do not begin implementation.
 
@@ -55,7 +56,9 @@ Present the ticket context you gathered in Step 2 — including the parent miles
 
 **Ask one question at a time.** Every question goes out as its own `AskUserQuestion` call — one entry in `questions`, answered before the next is asked, never a batch. Give each one 2–4 concrete options with your recommendation first, labelled `(Recommended)`, so the user can answer with a single keystroke; fall back to prose only when the answers genuinely can't be enumerated.
 
-`/grilling`/`/domain-modeling` sharpen the design and the repo's shared vocabulary — they do not, on their own, produce a per-ticket spec file. Once the session reaches shared understanding, write the spec yourself to `DOCS_DIR/specs/{TICKET_ID}-<slug>.md` (create the folder if missing): what to build and why, acceptance criteria, key technical decisions and constraints, anything explicitly out of scope or deferred. This is the file `/implementit` will look for by ticket ID — no separate step-by-step implementation plan is authored; `/implementit` implements straight from this spec.
+**Grill the verification, not just the design.** For every step that waits on something or watches for something, ask whether it can be done now instead: trigger the run by hand, or query for the property the wait is a proxy for. Put the direct option first among the choices unless there is a concrete reason it can't work, and record that reason in the spec.
+
+`/grilling`/`/domain-modeling` sharpen the design and the repo's shared vocabulary — they do not, on their own, produce a per-ticket spec file. Once the session reaches shared understanding, write the spec yourself to `DOCS_DIR/specs/{TICKET_ID}-<slug>.md` (create the folder if missing): what to build and why, acceptance criteria and how each is verified, key technical decisions and constraints, anything explicitly out of scope or deferred. This is the file `/implementit` will look for by ticket ID — no separate step-by-step implementation plan is authored; `/implementit` implements straight from this spec.
 
 When done, clear the `planit` label (Step 5), then tell the user to clear context and run `/implementit {TICKET_ID}` when ready. Stop here.
 

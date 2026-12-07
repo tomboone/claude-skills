@@ -48,6 +48,12 @@ and any ADRs inline as decisions crystallize. **■ Gate:** user approves.
 
 **Ask one question at a time.** Every question goes out as its own `AskUserQuestion` call — one entry in `questions`, answered before the next is asked, never a batch. Give each one 2–4 concrete options with your recommendation first, labelled `(Recommended)`, so the user can answer with a single keystroke; fall back to prose only when the answers genuinely can't be enumerated.
 
+**Grill the verification, not just the design.** When the project's rollout or acceptance leans on
+waiting (a soak, the next scheduled run, "watch it for a week") or on state held through a long
+process, ask whether it can be done now instead: trigger the run by hand, or query for the property
+the wait is a proxy for. Offer the direct option first unless there is a concrete reason it can't
+work, and record that reason in the project spec.
+
 Once approved, resolve `DOCS_DIR` for the repo `/projectit` is being run in (per
 `spec-and-plan-convention.md`), then write a **project-wide spec** to
 `DOCS_DIR/specs/<project-slug>-project-spec.md` (`<project-slug>` = hyphenated project name;
@@ -93,9 +99,12 @@ ticket specifically*, do they state:
 - what to build and why;
 - acceptance criteria or observable outcomes;
 - the key technical decisions and constraints;
-- any known unknowns, explicitly called out as out of scope or deferred?
+- any known unknowns, explicitly called out as out of scope or deferred;
+- how each acceptance criterion is verified — and, for any check that waits on a schedule or
+  holds state through a long process, the direct alternative (a manual run now, a query for the
+  underlying property) or why waiting is required?
 
-Flag the ticket `planit` if any of the four is missing, or if the spec defers a decision this ticket
+Flag the ticket `planit` if any of the five is missing, or if the spec defers a decision this ticket
 has to make. Do **not** flag a ticket merely for having `blockedBy` dependencies — whether a blocker
 ships as planned can't be known now, and `/planit` already handles that drift just-in-time if
 someone runs it (ADR 0003). Tickets without the flag implement straight off the project spec with no
