@@ -111,6 +111,11 @@ in the order they must happen. For each one give:
 - **For a UI step**, the click path with the exact menu labels, field names and values to enter. Not
   "configure the webhook in Stripe".
 - **How to verify it worked**: a command, with the expected output, or the observable result.
+- **For a step that waits or watches** ("after the next scheduled run", "soak for 24h", "watch two
+  dailies"): a `Faster:` line naming the direct alternative — trigger the run by hand now, or a query
+  or command that tests the underlying property — or `Faster: none, because <reason>`. When a step's
+  check fails for a reason unrelated to the thing being checked (a pod restarted, a login expired),
+  offer the direct test before offering to wait and retry.
 
 **Ground every command in the repo.** Take commands from the repo's `Makefile`, `package.json`
 scripts, `justfile`, `pyproject.toml`, README, `CLAUDE.md`, deploy configs, or the runbook itself. A
