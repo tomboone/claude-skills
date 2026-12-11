@@ -58,7 +58,8 @@ create a branch and don't implement anything. Say in one line why there is nothi
 **close the run** as `plugins/personal/manual-steps-convention.md` → "Closing a run" defines: post
 the steps to the ticket as a checklist comment, show a one-line-per-step outline, and ask whether to
 work through them now. Those steps *are* the ticket's implementation, so the list must be complete
-and every step exact. If the user picks **now**, invoke `finishit` via the Skill tool. It runs
+and every step exact. A validation ticket, one whose description carries a `**Validates:**` line,
+always takes this path, and its slow steps stay on it. If the user picks **now**, invoke `finishit` via the Skill tool. It runs
 inline, with its Step 0 already answered, and its `STATUS:` sentinel (`FINISHED` / `PAUSED`) ends
 the response. (**Exception — running under `/doit`:** skip all of this here. `/doit` closes the run
 in its Step 4.) Otherwise, as the **very last line of your response**, emit `STATUS: NO_CODE`. If the ticket needs *any* repository

@@ -62,13 +62,19 @@ chore, spike or Story parent — and in this order:
   predictable, plus **the alternative you rejected and why**. That last part is
   what nobody can reconstruct later. On a Story parent this section is the child
   breakdown instead. Add a bold `**Not in scope:**` line whenever something is at
-  risk of creeping in — it is what keeps one ticket to one PR.
+  risk of creeping in — it is what keeps one ticket to one PR. A slow check moved
+  to a validation ticket (below) is named here, with that ticket's ID.
 - `## Definition of done` — `- [ ]` checkboxes (Linear renders them
   interactively), each checkable by someone who did not write the code. State the
   verification, not the intent: "searching `bear` shows the library badge on a
   tracked result", not "search works". Name the test, migration or doc if the
   change needs one. A Story parent takes a single completion condition here
-  rather than a checklist.
+  rather than a checklist. **On a ticket that ships a change, every box must be
+  checkable in one sitting once the change is deployed**: a smoke test, a query,
+  a run over a sample or one partition. A check that needs a long run or elapsed
+  time (a full backfill, a soak, the next few scheduled runs) goes on a separate
+  **validation ticket**, blocked by this one. That ticket's description opens
+  with `**Validates:** <TICKET-ID>`, and the slow checks are its boxes.
 
 Close with a `References` line for the spec or plan when one exists. Do **not**
 restate blockers in prose — use Linear's own relations — except where the

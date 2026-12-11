@@ -54,6 +54,12 @@ process, ask whether it can be done now instead: trigger the run by hand, or que
 the wait is a proxy for. Offer the direct option first unless there is a concrete reason it can't
 work, and record that reason in the project spec.
 
+When a check can't be made fast, ask two more things, in this order. Can the pipeline assert it
+itself: a final task in the run that fails loudly when the outcome is wrong? That assertion is
+code, and it ships with the ticket that builds the pipeline. Whatever is still slow after that (a
+full backfill, a full-scale outcome check, a soak) is validation work, and Phase 3 gives it its own
+ticket. Record in the project spec which checks are which.
+
 Once approved, resolve `DOCS_DIR` for the repo `/projectit` is being run in (per
 `spec-and-plan-convention.md`), then write a **project-wide spec** to
 `DOCS_DIR/specs/<project-slug>-project-spec.md` (`<project-slug>` = hyphenated project name;
@@ -81,6 +87,26 @@ For each milestone, propose user stories and, under each, work tickets. Granular
 one work ticket = one `/implementit` run = one PR; stories hold user-facing acceptance criteria,
 tickets are the implementable slices. Note inter-ticket `blockedBy` dependencies (B builds on A).
 
+**Validation tickets:** a ticket that ships a change must be closable in the sitting that deploys
+it. Its acceptance criteria are limited to what can be checked then: a smoke test, a query, a run
+over a sample or one partition (`manual-steps-convention.md` → "Slow steps get their own ticket",
+ADR 0014). When a ticket's acceptance needs a slow step, split it:
+
+- The build ticket keeps a bounded version of the check, and names the slow part as out of scope.
+- The slow part becomes a **validation ticket** under the same story: titled
+  `Validate: <the outcome>`, description opening with `**Validates:** <build ticket>`, `blockedBy`
+  the build ticket, and carrying the same `repo:<name>` label. It is a no-code ticket. Its work is
+  the long run and the checks on its result, walked later with `/finishit`.
+- One validation ticket can cover several build tickets when a single long run validates them all.
+  It is then `blockedBy` each of them, and its `**Validates:**` line lists them all.
+- A ticket that builds on the build ticket's code is blocked by the build ticket only. Block it on
+  the validation ticket as well only when it needs the validated result itself, for example
+  because it reads the backfilled data.
+
+Show each validation ticket in the breakdown marked `validation`, next to the ticket it validates,
+so the user can merge, drop or re-point it at the gate. The story's user-facing acceptance criteria
+stay on the story. The story is finished when its validation tickets are.
+
 **Target repo (multi-repo projects only):** assign each work ticket exactly one repo name from
 `REPOS` (or `REPO_NAME` if it belongs to the repo `/projectit` is running in) and record it
 as a plain `**Target repo:** <name>` line in the ticket description — informational, so you know
@@ -102,7 +128,8 @@ ticket specifically*, do they state:
 - any known unknowns, explicitly called out as out of scope or deferred;
 - how each acceptance criterion is verified — and, for any check that waits on a schedule or
   holds state through a long process, the direct alternative (a manual run now, a query for the
-  underlying property) or why waiting is required?
+  underlying property) or why waiting is required? Every criterion left on a ticket that ships a
+  change must be checkable in one sitting. A slow one belongs on a validation ticket.
 
 Flag the ticket `planit` if any of the five is missing, or if the spec defers a decision this ticket
 has to make. Do **not** flag a ticket merely for having `blockedBy` dependencies — whether a blocker
@@ -127,7 +154,7 @@ On approval, create top-down in one batch (dry-run prints each call instead):
 1. **Project:** append a `**Project spec:** <PROJECT_SPEC path>` line to the held Phase-1 description. If creating new, `save_project(name=<PROJECT_TO_CREATE>, addTeams=[<team>], addInitiatives=[<initiative>], description=<description + Project spec line>)`; if reusing, `save_project(id=PROJECT, description=<description + Project spec line>)`. Record `PROJECT`.
 2. **Milestones:** for each held milestone, `save_milestone(project=PROJECT, name=<name>, description=<goal + Shared contracts section>)`.
 3. **Stories:** `save_issue(title, team=TEAM, project=PROJECT, milestone=<name>, description=<story + acceptance criteria>)`. Record each identifier. **No label.**
-4. **Tickets:** `save_issue(title, team=TEAM, project=PROJECT, milestone=<name>, parentId=<story-id>, labels=["repo:<name>"] plus "planit" if the ticket is flagged, description=<intent; for multi-repo projects prepend a "**Target repo:** <name>" line>)`.
+4. **Tickets:** `save_issue(title, team=TEAM, project=PROJECT, milestone=<name>, parentId=<story-id>, labels=["repo:<name>"] plus "planit" if the ticket is flagged, description=<intent; for multi-repo projects prepend a "**Target repo:** <name>" line>)`. Create build tickets before the validation tickets that point at them, so each validation ticket's description can open with `**Validates:** <the build ticket IDs just created>`.
 5. **Dependencies:** for each "B builds on A", `save_issue(id=B, blockedBy=[A])`.
 
 **Idempotency:** before creating, look up the project (by id/name), milestones (by name), and issues
@@ -141,9 +168,10 @@ Print a summary block:
 Project: <Linear project URL>
 Milestones:   <count>
 User stories: <count>
-Work tickets: <count> (<N> labelled planit)
+Work tickets: <count> (<N> labelled planit, <M> validation)
 
 Next: unlabelled tickets can go straight through /doit {TICKET} — it implements directly off
 the project-wide spec once the ticket's blockers are Done. Tickets labelled planit need
 /planit {TICKET} first; /implementit won't implement them off the project spec alone.
+Validation tickets have no code: run /finishit {TICKET} once the ticket they validate is Done.
 ```
