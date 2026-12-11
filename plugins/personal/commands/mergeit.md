@@ -89,7 +89,7 @@ git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/#
 
 (fall back to `git remote show origin | sed -n 's/.*HEAD branch: //p'` if unset). Call it `DEFAULT`.
 
-- **`BASE` is a `release/*` branch** (i.e. `BASE` != `DEFAULT`) → **squash merge**. Each ticket lands on the release branch as exactly one commit, so the release branch reads as a clean list of tickets.
+- **`BASE` is a `release/*` or milestone branch** (i.e. `BASE` != `DEFAULT`) → **squash merge**. Each ticket lands on that branch as exactly one commit, so it reads as a clean list of tickets.
 
   ```bash
   gh pr merge PR_NUMBER --squash --delete-branch

@@ -69,10 +69,23 @@ Derive a branch name from the ticket ID and the plan/spec title: `feat/{TICKET_I
 
 **Branch from the resolved base.** Determine `BASE`:
 1. If invoked with `--base <branch>` (`/doit` threads this), use it.
-2. Otherwise resolve locally: a `loop_base:` line in the repo `CLAUDE.md`; else the current
+2. Otherwise, a **`**Base branch:**` line in the ticket's own description**: the branch name in
+   backticks right after the label. It may sit inside a blockquote or callout
+   (``> **Base branch:** `tom/neu-2942-…` (the M1 milestone branch).``). This is how a milestone
+   branch is recorded on each of its work tickets, so that a cleared session still targets it. Use
+   the issue already fetched in Step 2 if there is one; otherwise fetch `{TICKET_ID}` now. Read only
+   the ticket's own description, not its parent's or its project's.
+   **Check that the branch exists on origin** (`git ls-remote --exit-code --heads origin "$BASE"`).
+   If it doesn't, **stop**: say which branch the ticket names and that origin has no such branch,
+   and emit `STATUS: FAILED` as the very last line. Never fall back to the default branch here: a
+   ticket that names a milestone branch was put there to keep its merge off the deploying branch.
+3. Otherwise resolve locally: a `loop_base:` line in the repo `CLAUDE.md`; else the current
    checked-out branch when it is a real integration branch (not detached, not a `feat/*`/`fix/*`
    work branch); else the repo default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`,
    stripped of `origin/`).
+
+Say in one line which base you resolved and from which source (flag, ticket, `loop_base:`, current
+branch, default). `/shipit` and `/mergeit` act on it.
 
 Sync the base first so each ticket starts from every prior ticket's merged state, then branch:
 ```bash
