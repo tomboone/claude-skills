@@ -125,7 +125,8 @@ line each — this is the one place the user sees them, since the PR is already 
 **Then close the run** as `plugins/personal/manual-steps-convention.md` → "Closing a run" defines,
 whenever the run ended **merged**, **PR open (`--no-merge`)**, or **no-code**. This is mandatory,
 not a courtesy. It is how the user learns what still stands between this run and a finished
-ticket, without having to ask. In short: find the steps, post them to the ticket as a checklist
+ticket, without having to ask. In short: find the steps, move the slow ones (a full backfill, a
+soak, a full-scale check) to a validation ticket, post the rest to the ticket as a checklist
 comment, show a one-line-per-step outline, and ask whether to work through them now. Build the
 list from the ticket, the spec and the diff already in context. Don't re-fetch what earlier phases
 read.
@@ -136,6 +137,8 @@ read.
   then everything that will remain after it merges. Don't ask "now or later". Point at
   `/finishit {TICKET_ID}` for after the merge.
 - **No-code:** the ticket's entire implementation, as steps that can be followed start to finish.
+  A validation ticket (its description carries a `**Validates:**` line) is the usual case, and its
+  slow steps stay on it.
 
 On **now**, invoke `finishit` via the Skill tool. It runs inline in this context, like the three
 phases did.
