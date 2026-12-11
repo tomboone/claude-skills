@@ -170,7 +170,7 @@ response**:
 
 | Flag | Effect |
 |---|---|
-| `--base <branch>` | Force the branch/PR base. Threaded to both `/implementit` and `/shipit`. Without it, phase 1 resolves the base itself (`loop_base:` hint → current integration branch → repo default). |
+| `--base <branch>` | Force the branch/PR base. Threaded to both `/implementit` and `/shipit`. Without it, phase 1 resolves the base itself (the ticket's `**Base branch:**` line → `loop_base:` hint → current integration branch → repo default). If the ticket names a branch that origin doesn't have, the run stops. |
 | `--no-merge` | Stop after the PR is opened. Use it on repos where PRs need team approval. Implied when you tell `/doit` to proceed past an unfinished blocker (Step 0). |
 
 ## Token discipline

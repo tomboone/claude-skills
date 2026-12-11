@@ -172,7 +172,14 @@ without searching:
 - `linear_repos: [<name>, <name>, …]` — for `/projectit`: the canonical repo names a project's
   tickets may target, so each ticket can carry the right `**Target repo:**` line at creation.
 - `loop_base: <branch>` — the base branch `/implementit` branches from and `/shipit` targets, when
-  `--base` isn't passed. (The name predates the loop's retirement and is kept for compatibility.)
+  `--base` isn't passed and the ticket names none. (The name predates the loop's retirement and is
+  kept for compatibility.)
+
+A ticket can name its own base: a ``**Base branch:** `<branch>` `` line in its description, which
+may sit inside a callout. `/implementit` and `/shipit` use it after `--base` and before
+`loop_base:`, and stop if origin has no such branch. This is how a milestone branch is recorded on
+each of its work tickets, so every ticket lands there and the milestone reaches the deploying
+branch as one PR. See `docs/adr/0013-a-ticket-can-name-its-base-branch.md`.
 
 ## The canonical global `CLAUDE.md`
 

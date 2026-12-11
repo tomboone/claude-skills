@@ -41,14 +41,19 @@ Push the current branch to origin if it isn't already up to date.
 Resolve the PR base, `BASE`, **without blocking on a question when a sane default exists** — under `/doit` this runs mid-pipeline, where a question stalls the run instead of producing a PR:
 
 1. If invoked with `--base <branch>` (`/doit` threads this), that's `BASE`. Skip the rest.
-2. Otherwise if the repo `CLAUDE.md` or `.claude/CLAUDE.md` contains a `loop_base: <branch>` line, that's `BASE`.
-3. Otherwise look for unmerged release branches matching `release/*`. First resolve `<default>` (the
+2. Otherwise, fetch `{TICKET_ID}` via the Linear MCP. If **its own description** (not its parent's
+   or project's) has a `**Base branch:**` line, the backticked branch name after that label is
+   `BASE`. It may sit inside a blockquote or callout. This is how a milestone branch is recorded on
+   its work tickets. If origin has no such branch (`git ls-remote --exit-code --heads origin
+   "$BASE"`), **stop** and tell the user: don't open the PR against the default branch instead.
+3. Otherwise if the repo `CLAUDE.md` or `.claude/CLAUDE.md` contains a `loop_base: <branch>` line, that's `BASE`.
+4. Otherwise look for unmerged release branches matching `release/*`. First resolve `<default>` (the
    repo default branch): `git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##'`
    (fall back to `git remote show origin | sed -n 's/.*HEAD branch: //p'` if unset). Then:
    `git branch -r --no-merged "origin/<default>" --list 'origin/release/*'`.
    - **Exactly one** → strip the `origin/` prefix (`sed 's#^[* ]*origin/##'`) → that's `BASE`.
    - **More than one** → highest version: `… | sed 's#^[* ]*origin/##' | sort -V | tail -1`.
-4. **No unmerged `release/*` branch** → use `<default>` (resolved above) as `BASE`.
+5. **No unmerged `release/*` branch** → use `<default>` (resolved above) as `BASE`.
 
 ## Step 6 — Build the PR description
 
